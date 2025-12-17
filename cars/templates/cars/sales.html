@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ car.model }}{% endblock title %}
+{% block content %}
+  <div class="container">
+    <div class="text-center">
+      <h1>{{ car.model }} {{ car.year }} - Продажи</h1>
+      <br>
+      <a href="{% url 'car_detail' car.id %}" class="btn btn-secondary mb-4">
+        ← Назад к автомобилю
+      </a>
+    </div>
+    
+    <div class="card mb-4">
+      <div class="card-body">
+        <h5 class="card-title">Статистика продаж</h5>
+        <p><strong>Всего продаж:</strong> {{ total_sales }}</p>
+        <p><strong>Общая выручка:</strong> {{ total_revenue|floatformat:"-2g" }} ₽</p>
+      </div>
+    </div>
+    
+    <table class="table table-hover">
+      <thead class="thead-light">
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col">ФИО клиента</th>
+          <th scope="col">Телефон</th>
+          <th scope="col">Год рождения</th>
+          <th scope="col">Дата продажи</th>
+          <th scope="col">Цена</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sale in sales %}
+          <tr>
+            <th scope="row">{{ forloop.counter }}</th>
+            <td>{{ sale.client.full_name }}</td>
+            <td>
+              {% if sale.client.phone_number %}
+                {{ sale.client.phone_number }}
+              {% else %}
+                <span class="text-muted">Не указан</span>
+              {% endif %}
+            </td>
+            <td>{{ sale.client.birth_year }}</td>
+            <td>{{ sale.created_at|date:"d.m.Y H:i" }}</td>
+            <td>{{ sale.car.price|floatformat:"-2g" }} ₽</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="text-center">Нет данных о продажах</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock content %}
